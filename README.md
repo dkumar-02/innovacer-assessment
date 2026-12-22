@@ -4,8 +4,10 @@ Loads the Cascadia member exports and claims, keeps **one golden record per memb
 lookup, search and a prioritised outreach worklist. Contact outcomes are saved and survive a
 restart. All data is synthetic.
 
-- **Deployed URL:** `<add after deploy>`  (free Render host, may take about a minute to wake up)
-- **Reviewer keys:** handed over with the submission, not stored in this repo.
+- **Deployed URL:** https://member-golden-record.onrender.com  (free Render host: the first request after
+  idle can take about a minute while it wakes up)
+- **Reviewer keys:** handed over with the submission, not stored in this repo. See
+  [Using the API](#using-the-api-and-the-keys).
 - **Stack:** Python 3.11, FastAPI, SQLite (stdlib `sqlite3`), pytest. Why SQLite: see below.
 
 ## Run it
@@ -37,9 +39,62 @@ Other ways to run: `python -m app.ingest` loads the files from the command line 
 (the Dockerfile has not been built on the author's machine, which has no Docker. Render builds it).
 `python -m pytest` runs the tests. `python -m scripts.bench_lookup` measures lookup latency.
 
+## Using the API and the keys
+
+The service has no user accounts. Callers authenticate with a **bearer key** that the operator sets
+as an environment variable. Send it in the `Authorization` header on every request, written as
+`Bearer <key>`. A key also fixes the tenant (`cascadia`), so a caller cannot choose a tenant.
+
+| Key (environment variable) | Role | Can use |
+|---|---|---|
+| `READER_API_KEY` | reader | lookup, search, worklist, record an outcome |
+| `ADMIN_API_KEY` | admin | everything a reader can, plus `/admin/ingest`, `/admin/status`, `/admin` and `/metrics` |
+
+`/healthz`, `/readyz` and the `/admin` page shell need no key. Anything else without a valid key
+returns `401`. A reader key on an admin endpoint returns `403`. Keys go in the header only, never in
+the URL. Reviewers receive both keys with the submission.
+
+Try it against the deployed service (replace the two key values):
+
+```powershell
+$u = "https://member-golden-record.onrender.com"
+$reader = @{ Authorization = "Bearer <READER_API_KEY>" }
+$admin  = @{ Authorization = "Bearer <ADMIN_API_KEY>" }
+
+Invoke-RestMethod "$u/readyz"                                           # no key needed
+Invoke-RestMethod "$u/v1/worklist?limit=5" -Headers $reader             # prioritised worklist
+Invoke-RestMethod "$u/v1/members/SYN-M-060892" -Headers $reader         # one member
+Invoke-RestMethod "$u/v1/members?care_manager=engstrom%20k." -Headers $reader
+Invoke-RestMethod "$u/v1/members/SYN-M-060892/outcomes" -Method Post -Headers $reader `
+  -ContentType "application/json" -Body '{"outcome":"reached"}'          # record an outcome
+Invoke-RestMethod "$u/admin/ingest" -Method Post -Headers $admin         # replay: nothing changes
+Invoke-RestMethod "$u/admin/status" -Headers $admin                      # ingest statistics
+```
+
+The same calls with curl:
+
+```bash
+URL=https://member-golden-record.onrender.com
+curl -H "Authorization: Bearer $READER_API_KEY" "$URL/v1/worklist?limit=5"
+curl -H "Authorization: Bearer $READER_API_KEY" "$URL/v1/members/SYN-M-060892"
+curl -X POST -H "Authorization: Bearer $READER_API_KEY" -H "Content-Type: application/json" \
+     -d '{"outcome":"reached"}' "$URL/v1/members/SYN-M-060892/outcomes"
+curl -X POST -H "Authorization: Bearer $ADMIN_API_KEY" "$URL/admin/ingest"
+```
+
+Things worth trying: look up a deceased member (`SYN-M-581163`) and see `contactable=false` with no
+phone. Record an outcome for that member and get `409`. Run `/admin/ingest` and compare the counts
+before and after. The `/admin` page in a browser asks for the admin key and shows the same status;
+it keeps the key in memory and clears it after 15 minutes without activity.
+
+To run your own copy, choose any long random strings for the two keys (for example 40 random
+characters) and set them as `ADMIN_API_KEY` and `READER_API_KEY` (see "Run it" above). If neither
+variable is set, every protected call returns `401`.
+
 ## Endpoints
 
-All except the probes need `Authorization: Bearer <key>`. The tenant comes from the key.
+All except the probes need the `Authorization: Bearer <key>` header described above.
+The tenant comes from the key.
 
 | Method and path | Role | Purpose |
 |---|---|---|
@@ -51,14 +106,6 @@ All except the probes need `Authorization: Bearer <key>`. The tenant comes from 
 | `POST /admin/ingest` | admin | Reload the bundled files. Shows that a replay changes nothing. |
 | `GET /admin/status`, `GET /admin` | admin | Ingest statistics (counts only). `/admin` is a small page that asks for the key. |
 | `GET /metrics` | admin | Prometheus text. |
-
-```bash
-curl -H "Authorization: Bearer $READER_API_KEY" "$URL/v1/worklist?limit=5"
-curl -H "Authorization: Bearer $READER_API_KEY" "$URL/v1/members?care_manager=engstrom%20k."
-curl -X POST -H "Authorization: Bearer $READER_API_KEY" -H "Content-Type: application/json" \
-     -d '{"outcome":"reached"}' "$URL/v1/members/SYN-M-060892/outcomes"
-curl -X POST -H "Authorization: Bearer $ADMIN_API_KEY" "$URL/admin/ingest"
-```
 
 ## How it behaves
 
