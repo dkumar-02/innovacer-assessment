@@ -10,3 +10,7 @@ state/
 # Assessment brief and kickoff material stay local
 context/
 .kiro/
+
+# Hand-in notes kept locally, submitted separately
+AI_USAGE.md
+ARCHITECTURE.md
