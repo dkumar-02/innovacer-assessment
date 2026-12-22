@@ -29,4 +29,9 @@ Each item has a fallback. Items marked "decision" were confirmed during planning
 | 23 | Absence tracking, the live API client, retries, scheduler and circuit breaker are cut. | See `ARCHITECTURE.md`. |
 | 24 | Render's free disk is ephemeral. Data reloads from the bundled files on start, and outcomes written after deploy are lost on restart. | Postgres or a persistent volume. |
 | 25 | `golden_member`, `claim_event` and `contact_outcome` are unchanged by a replay. `pull_run`, `pull_checkpoint` and `audit_log` are append-only logs and grow. | none |
+| 27 | Search has no `contactable` filter (limit and offset would be wrong if filtered after the query). The worklist is the contactable view. | Add a SQL-side filter. |
+| 28 | A pull with fewer pages than `total_pages` is `partial` and loaded pages stay. | Fail the pull. |
+| 29 | Dead-letter rows are append-only per pull, so a replay of a bad file adds rows again. | De-duplicate by position and code. |
+| 30 | A quarantined record is only applied for its safe values, and only if the member already exists. | Create a stub member. |
+| 31 | Lookup latency was measured in-process at 20,000 synthetic records (p95 119 ms). Network time is not included. | Measure on the deployed host. |
 | 26 | Prototype data is synthetic. Real PHI stays blocked until the BAA and retention period are confirmed with Fatima. | none |
