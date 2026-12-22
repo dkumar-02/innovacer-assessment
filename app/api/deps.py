@@ -64,7 +64,24 @@ def get_principal(
 
 
 def require_reader(principal: Principal = Depends(get_principal)) -> Principal:
-    """Allow ``reader`` and ``admin``."""
+    """Allow ``reader`` and ``admin``. The export-only role is refused.
+
+    Raises:
+        ApiError: 403 for any other role.
+    """
+    if principal.role not in ("reader", "admin"):
+        raise ApiError(403, "forbidden")
+    return principal
+
+
+def require_exporter(principal: Principal = Depends(get_principal)) -> Principal:
+    """Allow ``exporter`` and ``admin`` (the download-only vendor key and the operator).
+
+    Raises:
+        ApiError: 403 for any other role.
+    """
+    if principal.role not in ("exporter", "admin"):
+        raise ApiError(403, "forbidden")
     return principal
 
 

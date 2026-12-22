@@ -13,9 +13,9 @@ import threading
 import uuid
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Optional, Sequence
+from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
-from app.clock import utc_now_iso
+from app.clock import utc_now, utc_now_iso
 from app.store.base import (
     BOOL_FIELDS,
     JSON_FIELDS,
@@ -365,10 +365,11 @@ class SqliteMemberStore:
     def start_pull(self, tenant_id: str, source: str) -> str:
         """Create a pull in status ``running``."""
         pull_id = uuid.uuid4().hex
+        started = utc_now().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
         self._exec(
             "INSERT INTO pull_run (pull_id, tenant_id, source, status, started_at) "
             "VALUES (?, ?, ?, 'running', ?)",
-            (pull_id, tenant_id, source, utc_now_iso()),
+            (pull_id, tenant_id, source, started),
         )
         return pull_id
 
@@ -444,6 +445,40 @@ class SqliteMemberStore:
             (tenant_id,),
         )
         return {row["error_code"]: int(row["n"]) for row in rows}
+
+    # ------------------------------------------------------------------ export tokens
+    def record_export_tokens(
+        self, tenant_id: str, campaign_id: str, pairs: List[Tuple[str, str]]
+    ) -> int:
+        """Save token pairs, ignoring ones that already exist. Returns the new count."""
+        saved = 0
+        now = utc_now_iso()
+        with self.transaction():
+            for token, member_key in pairs:
+                saved += self._exec(
+                    "INSERT INTO export_token (tenant_id, campaign_id, token, member_key, "
+                    "first_issued_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
+                    (tenant_id, campaign_id, token, member_key, now),
+                )
+        return saved
+
+    def member_for_token(
+        self, tenant_id: str, campaign_id: str, token: str
+    ) -> Optional[str]:
+        """Return the member key a token was issued for, or None."""
+        row = self._one(
+            "SELECT member_key FROM export_token "
+            "WHERE tenant_id = ? AND campaign_id = ? AND token = ?",
+            (tenant_id, campaign_id, token),
+        )
+        return row[0] if row else None
+
+    def count_export_tokens(self, tenant_id: str, campaign_id: str) -> int:
+        """Return how many tokens were issued for a campaign."""
+        return self._count(
+            "SELECT COUNT(*) FROM export_token WHERE tenant_id = ? AND campaign_id = ?",
+            (tenant_id, campaign_id),
+        )
 
     # ------------------------------------------------------------------ audit
     def add_audit(

@@ -101,3 +101,16 @@ CREATE TABLE IF NOT EXISTS audit_log (
     at        TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ix_audit_tenant ON audit_log (tenant_id, at);
+
+-- Token-to-member mapping for vendor exports. Tokens are per campaign. Cascadia keeps this
+-- mapping; the vendor only ever sees the token.
+CREATE TABLE IF NOT EXISTS export_token (
+    tenant_id       TEXT NOT NULL,
+    campaign_id     TEXT NOT NULL,
+    token           TEXT NOT NULL,
+    member_key      TEXT NOT NULL,
+    first_issued_at TEXT NOT NULL,
+    PRIMARY KEY (tenant_id, campaign_id, token)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_export_token_member
+    ON export_token (tenant_id, campaign_id, member_key);

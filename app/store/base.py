@@ -169,6 +169,23 @@ class MemberStore(Protocol):
     def dead_letter_counts(self, tenant_id: str) -> Dict[str, int]:
         """Return dead-letter counts by error code."""
 
+    # Export tokens
+    def record_export_tokens(
+        self, tenant_id: str, campaign_id: str, pairs: List[Tuple[str, str]]
+    ) -> int:
+        """Save ``(token, member_key)`` pairs. Existing pairs are left alone.
+
+        Returns the number of newly saved pairs.
+        """
+
+    def member_for_token(
+        self, tenant_id: str, campaign_id: str, token: str
+    ) -> Optional[str]:
+        """Return the member key a token was issued for, or None."""
+
+    def count_export_tokens(self, tenant_id: str, campaign_id: str) -> int:
+        """Return how many tokens were issued for a campaign."""
+
     # Audit
     def add_audit(
         self,

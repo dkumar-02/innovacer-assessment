@@ -41,6 +41,9 @@ class Settings:
         default_factory=lambda: dict(DEFAULT_SOURCE_PRIORITY)
     )
     api_keys: Dict[str, ApiKey] = field(default_factory=dict)
+    export_token_secret: str = ""
+    export_campaign_id: str = "atlasyn-sms-2026-12"
+    export_ends_on: str = "2027-01-04"
 
 
 def _env_bool(name: str, default: bool) -> bool:
@@ -56,6 +59,7 @@ def _keys_from_env(tenant_id: str) -> Dict[str, ApiKey]:
     pairs: Tuple[Tuple[str, str, str], ...] = (
         ("ADMIN_API_KEY", "admin", "svc-admin"),
         ("READER_API_KEY", "reader", "svc-reader"),
+        ("EXPORT_API_KEY", "exporter", "atlasyn-export"),
     )
     keys: Dict[str, ApiKey] = {}
     for env_name, role, actor in pairs:
@@ -76,4 +80,7 @@ def load_settings() -> Settings:
         stale_after_minutes=int(os.environ.get("STALE_AFTER_MINUTES", "15")),
         bad_record_threshold=float(os.environ.get("BAD_RECORD_THRESHOLD", "0.05")),
         api_keys=_keys_from_env(tenant_id),
+        export_token_secret=os.environ.get("EXPORT_TOKEN_SECRET", "").strip(),
+        export_campaign_id=os.environ.get("EXPORT_CAMPAIGN_ID", "atlasyn-sms-2026-12").strip(),
+        export_ends_on=os.environ.get("EXPORT_CAMPAIGN_ENDS_ON", "2027-01-04").strip(),
     )
