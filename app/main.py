@@ -13,6 +13,7 @@ from fastapi import FastAPI, Request
 
 from app.api.admin import router as admin_router
 from app.api.errors import error_response, install_error_handlers
+from app.api.exports import router as exports_router
 from app.api.routes import router
 from app.clock import utc_now
 from app.config import Settings, load_settings
@@ -94,4 +95,5 @@ def create_app(
 
     app.include_router(router)
     app.include_router(admin_router)
+    app.include_router(exports_router)
     return app

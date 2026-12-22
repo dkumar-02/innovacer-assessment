@@ -19,10 +19,11 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 ADMIN = {"Authorization": "Bearer admin-test-key"}
 READER = {"Authorization": "Bearer reader-test-key"}
 OTHER = {"Authorization": "Bearer other-test-key"}
+EXPORTER = {"Authorization": "Bearer export-test-key"}
 
 
 def make_settings(db_path: str) -> Settings:
-    """Build settings with test keys for two tenants."""
+    """Build settings with test keys for two tenants and the export-only key."""
     return Settings(
         db_path=db_path,
         data_dir=str(DATA),
@@ -30,7 +31,10 @@ def make_settings(db_path: str) -> Settings:
             "admin-test-key": ApiKey("cascadia", "admin", "test-admin"),
             "reader-test-key": ApiKey("cascadia", "reader", "test-reader"),
             "other-test-key": ApiKey("other", "reader", "other-reader"),
+            "export-test-key": ApiKey("cascadia", "exporter", "test-exporter"),
         },
+        export_token_secret="test-secret-value",
+        export_ends_on="2099-12-31",
     )
 
 
