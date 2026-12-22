@@ -1,0 +1,81 @@
+# Minimal manifest. One replica only: the SQLite file allows a single writer.
+# Create the secret first:
+#   kubectl create secret generic golden-record-keys \
+#     --from-literal=ADMIN_API_KEY=... --from-literal=READER_API_KEY=...
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: golden-record-state
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: golden-record
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: golden-record
+  template:
+    metadata:
+      labels:
+        app: golden-record
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: api
+          image: member-golden-record:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: TENANT_ID
+              value: cascadia
+            - name: SEED_ON_START
+              value: "true"
+          envFrom:
+            - secretRef:
+                name: golden-record-keys
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: state
+              mountPath: /srv/state
+      volumes:
+        - name: state
+          persistentVolumeClaim:
+            claimName: golden-record-state
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: golden-record
+spec:
+  selector:
+    app: golden-record
+  ports:
+    - port: 80
+      targetPort: 8000

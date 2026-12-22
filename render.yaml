@@ -1,0 +1,19 @@
+# Render blueprint. Render sets PORT itself. API keys are generated on first deploy and can be
+# read from the service's Environment tab. Never commit keys.
+services:
+  - type: web
+    name: member-golden-record
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: ADMIN_API_KEY
+        generateValue: true
+      - key: READER_API_KEY
+        generateValue: true
+      - key: SEED_ON_START
+        value: "true"
+      - key: TENANT_ID
+        value: cascadia
+      - key: STALE_AFTER_MINUTES
+        value: "15"
