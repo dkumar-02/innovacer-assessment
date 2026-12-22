@@ -1,0 +1,278 @@
+{
+ "snapshot_date": "2026-12-10",
+ "page": 2,
+ "page_size": 100,
+ "total_pages": 2,
+ "next_page": null,
+ "data": [
+  {
+   "member_key": "SYN-M-507242",
+   "first_name": "Clifford",
+   "last_name": "Jefferies",
+   "sex": "M",
+   "birth_year": 1962,
+   "preferred_language": "en",
+   "phone": "(585) 555-0197",
+   "care_manager": "Dube N.",
+   "risk_level": "High",
+   "open_gaps": [
+    "GSD"
+   ],
+   "last_contact_at": "2026-11-22T21:27:00Z",
+   "last_contact_outcome": "voicemail",
+   "contact_prefs": {
+    "phone": true,
+    "sms": false,
+    "do_not_contact": false
+   },
+   "enrollment_status": "active"
+  },
+  {
+   "member_key": "SYN-M-984306",
+   "first_name": "Irene",
+   "last_name": "Iverson",
+   "sex": "M",
+   "birth_year": 1971,
+   "preferred_language": "en",
+   "phone": "(585) 555-0140",
+   "care_manager": "Gomez L.",
+   "risk_level": "High",
+   "open_gaps": [
+    "COL-E"
+   ],
+   "last_contact_at": null,
+   "last_contact_outcome": null,
+   "contact_prefs": {
+    "phone": true,
+    "sms": false,
+    "do_not_contact": false
+   },
+   "enrollment_status": "active"
+  },
+  {
+   "member_key": "SYN-M-036866",
+   "first_name": "Hiroshi",
+   "last_name": "Lindgren",
+   "sex": "M",
+   "birth_year": 1942,
+   "preferred_language": "es",
+   "phone": "(585) 555-0170",
+   "care_manager": "Gomez L.",
+   "risk_level": "High",
+   "open_gaps": [
+    "BCS-E"
+   ],
+   "last_contact_at": "2026-11-19T22:15:00Z",
+   "last_contact_outcome": "wrong_number",
+   "contact_prefs": {
+    "phone": true,
+    "sms": true,
+    "do_not_contact": false
+   },
+   "enrollment_status": "active"
+  },
+  {
+   "member_key": "SYN-M-508985",
+   "first_name": "Raymond",
+   "last_name": "Yarbrough",
+   "sex": "M",
+   "birth_year": 1969,
+   "preferred_language": "en",
+   "phone": "(585) 555-0137",
+   "care_manager": "Dube N.",
+   "risk_level": "Low",
+   "open_gaps": [
+    "GSD",
+    "COL-E"
+   ],
+   "last_contact_at": "2026-10-09T17:46:00Z",
+   "last_contact_outcome": "voicemail",
+   "contact_prefs": {
+    "phone": true,
+    "sms": false,
+    "do_not_contact": false
+   },
+   "enrollment_status": "active"
+  },
+  {
+   "member_key": "SYN-M-563551",
+   "first_name": "Michael",
+   "last_name": "Hollingsworth",
+   "sex": "M",
+   "birth_year": 1946,
+   "preferred_language": "en",
+   "phone": "(585) 555-0157",
+   "care_manager": "Alvarez R.",
+   "risk_level": "Low",
+   "open_gaps": [
+    "BCS-E"
+   ],
+   "last_contact_at": "2026-09-09T17:57:00Z",
+   "last_contact_outcome": "no_answer",
+   "contact_prefs": {
+    "phone": true,
+    "sms": false,
+    "do_not_contact": false
+   },
+   "enrollment_status": "active"
+  },
+  {
+   "member_key": "SYN-M-978581",
+   "first_name": "Katherine",
+   "last_name": "Fairweather",
+   "sex": "F",
+   "birth_year": 1954,
+   "preferred_language": "es",
+   "phone": "(585) 555-0121",
+   "care_manager": "Gomez L.",
+   "risk_level": "High",
+   "open_gaps": [
+    "BCS-E",
+    "GSD",
+    "COL-E"
+   ],
+   "last_contact_at": "2026-09-06T18:53:00Z",
+   "last_contact_outcome": "reached",
+   "contact_prefs": {
+    "phone": true,
+    "sms": false,
+    "do_not_contact": false
+   },
+   "enrollment_status": "active"
+  },
+  {
+   "member_key": "SYN-M-329582",
+   "first_name": "Beatriz",
+   "last_name": "Ortega",
+   "sex": "M",
+   "birth_year": 1969,
+   "preferred_language": "en",
+   "phone": "(585) 555-0119",
+   "care_manager": "Huang J.",
+   "risk_level": "High",
+   "open_gaps": [
+    "GSD"
+   ],
+   "last_contact_at": "2026-11-18T17:23:00-05:00",
+   "last_contact_outcome": "no_answer",
+   "contact_prefs": {
+    "phone": true,
+    "sms": true,
+    "do_not_contact": false
+   },
+   "enrollment_status": "active"
+  },
+  {
+   "member_key": "SYN-M-028266",
+   "first_name": "Jonathan",
+   "last_name": "Ibarra",
+   "sex": "M",
+   "birth_year": 1972,
+   "preferred_language": "en",
+   "phone": "(585) 555-0133",
+   "care_manager": "Farouk S.",
+   "risk_level": "Moderate",
+   "open_gaps": [
+    "GSD",
+    "COL-E"
+   ],
+   "last_contact_at": "2026-12-04T16:02:00-06:00",
+   "last_contact_outcome": "voicemail",
+   "contact_prefs": {
+    "phone": true,
+    "sms": false,
+    "do_not_contact": false
+   },
+   "enrollment_status": "active"
+  },
+  {
+   "member_key": "SYN-M-574003",
+   "first_name": "Clifford",
+   "last_name": "Galvan",
+   "sex": "M",
+   "birth_year": 1964,
+   "preferred_language": "en",
+   "phone": "(585) 555-0165",
+   "care_manager": "Farouk S.",
+   "risk_level": "Moderate",
+   "open_gaps": [
+    "GSD"
+   ],
+   "last_contact_at": "2026-11-14T18:09:00Z",
+   "last_contact_outcome": "voicemail",
+   "contact_prefs": {
+    "phone": true,
+    "sms": true,
+    "do_not_contact": false
+   },
+   "enrollment_status": "active"
+  },
+  {
+   "member_key": "SYN-M-344530",
+   "first_name": "Guadalupe",
+   "last_name": "Ortega",
+   "sex": "F",
+   "birth_year": 1956,
+   "preferred_language": "en",
+   "phone": "(585) 555-0162",
+   "care_manager": "Farouk S.",
+   "risk_level": "Low",
+   "open_gaps": [
+    "BCS-E"
+   ],
+   "last_contact_at": "2026-09-18T15:44:00Z",
+   "last_contact_outcome": "no_answer",
+   "contact_prefs": {
+    "phone": true,
+    "sms": true,
+    "do_not_contact": false
+   },
+   "enrollment_status": "active"
+  },
+  {
+   "member_key": "SYN-M-954255",
+   "first_name": "Desmond",
+   "last_name": "Hollingsworth",
+   "sex": "F",
+   "birth_year": 1955,
+   "preferred_language": "es",
+   "phone": "(585) 555-0163",
+   "care_manager": "Engström K.",
+   "risk_level": "Moderate",
+   "open_gaps": [
+    "GSD",
+    "COL-E"
+   ],
+   "last_contact_at": "2026-09-11T14:25:00-05:00",
+   "last_contact_outcome": "voicemail",
+   "contact_prefs": {
+    "phone": true,
+    "sms": false,
+    "do_not_contact": false
+   },
+   "enrollment_status": "pending"
+  },
+  {
+   "member_key": "SYN-M-795383",
+   "first_name": "Alejandro",
+   "last_name": "Ashby",
+   "sex": "F",
+   "birth_year": 1973,
+   "preferred_language": "en",
+   "phone": "(585) 555-0195",
+   "care_manager": "Farouk S.",
+   "risk_level": "High",
+   "open_gaps": [
+    "GSD"
+   ],
+   "last_contact_at": "2026-08-17T16:13:00-05:00",
+   "last_contact_outcome": "no_answer",
+   "contact_prefs": {
+    "phone": true,
+    "sms": false,
+    "do_not_contact": false
+   },
+   "enrollment_status": "active"
+  }
+ ]
+}

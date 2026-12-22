@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.db
+*.db-wal
+*.db-shm
+.env
+state/
+# Assessment brief and kickoff material stay local
+context/
+.kiro/
