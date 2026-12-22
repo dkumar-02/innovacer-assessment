@@ -11,11 +11,13 @@ from typing import Callable, Optional
 
 from fastapi import FastAPI, Request
 
+from app.api.admin import router as admin_router
 from app.api.errors import error_response, install_error_handlers
 from app.api.routes import router
 from app.clock import utc_now
 from app.config import Settings, load_settings
 from app.ingest.loader import seed_if_empty
+from app.metrics import Metrics
 from app.obs import configure_logging, log_event
 from app.store.base import MemberStore
 from app.store.sqlite import SqliteMemberStore
@@ -55,6 +57,7 @@ def create_app(
     app.state.store = db
     app.state.clock = clock
     app.state.ingest_lock = threading.Lock()
+    app.state.metrics = Metrics()
     install_error_handlers(app)
 
     @app.middleware("http")
@@ -70,21 +73,25 @@ def create_app(
                       error_code=type(exc).__name__)
             response = error_response(request, 500, "internal_error")
         response.headers["X-Request-ID"] = request_id
-        response.headers["Cache-Control"] = "no-store"
+        response.headers.setdefault("Cache-Control", "no-store")
         route = request.scope.get("route")
+        template = getattr(route, "path", "unmatched")
+        elapsed = time.perf_counter() - started
+        app.state.metrics.observe(template, request.method, response.status_code, elapsed)
         principal = getattr(request.state, "principal", None)
         log_event(
             logging.INFO,
             "request",
             request_id=request_id,
-            route=getattr(route, "path", "unmatched"),
+            route=template,
             method=request.method,
             status=response.status_code,
-            latency_ms=round((time.perf_counter() - started) * 1000, 1),
+            latency_ms=round(elapsed * 1000, 1),
             tenant_id=principal.tenant_id if principal else None,
             actor=principal.actor if principal else None,
         )
         return response
 
     app.include_router(router)
+    app.include_router(admin_router)
     return app
