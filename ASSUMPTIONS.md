@@ -34,4 +34,9 @@ Each item has a fallback. Items marked "decision" were confirmed during planning
 | 29 | Dead-letter rows are append-only per pull, so a replay of a bad file adds rows again. | De-duplicate by position and code. |
 | 30 | A quarantined record is only applied for its safe values, and only if the member already exists. | Create a stub member. |
 | 31 | Lookup latency was measured in-process at 20,000 synthetic records (p95 119 ms). Network time is not included. | Measure on the deployed host. |
+| 32 | SMS export: only members with `contact_prefs.sms = true`, not `wrong_number`, with an open gap, a first name and a valid North American phone. Phones are written as E.164. | Change `exclusion_reason`. |
+| 33 | SMS export: a phone number held by more than one member (any status) is left out for all of them. 26 of 38 candidates in the sample data. | Keep one member per number. |
+| 34 | SMS export: tokens are `HMAC(secret, tenant, campaign, member_key)`. Stable inside a campaign, different between campaigns. The secret must not rotate mid-campaign. | Random tokens stored in `export_token`. |
+| 35 | SMS export is served with a warning when data is stale, but refused when the latest member sync is failed, partial or running. | Always refuse when stale. |
+| 36 | The campaign closes after `EXPORT_CAMPAIGN_ENDS_ON` (410). | Remove the end date. |
 | 26 | Prototype data is synthetic. Real PHI stays blocked until the BAA and retention period are confirmed with Fatima. | none |

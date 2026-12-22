@@ -27,6 +27,9 @@ service loads `data/` (112 members, 8 claims).
 | Variable | Default | Meaning |
 |---|---|---|
 | `ADMIN_API_KEY`, `READER_API_KEY` | none | Bearer keys. A role is set only for keys that are present. |
+| `EXPORT_API_KEY` | none | Download-only key for the vendor SMS export. |
+| `EXPORT_TOKEN_SECRET` | none | Secret for export tokens. Without it the export returns 503. Never rotate it during a campaign. |
+| `EXPORT_CAMPAIGN_ID`, `EXPORT_CAMPAIGN_ENDS_ON` | `atlasyn-sms-2026-12`, `2027-01-04` | The one campaign the export serves, and its last day. |
 | `TENANT_ID` | `cascadia` | Tenant the keys belong to. |
 | `DB_PATH` | `state/service.db` | SQLite file. |
 | `DATA_DIR` | `data` | Folder with the exports. |
@@ -49,6 +52,7 @@ as an environment variable. Send it in the `Authorization` header on every reque
 |---|---|---|
 | `READER_API_KEY` | reader | lookup, search, worklist, record an outcome |
 | `ADMIN_API_KEY` | admin | everything a reader can, plus `/admin/ingest`, `/admin/status`, `/admin` and `/metrics` |
+| `EXPORT_API_KEY` | exporter | only the vendor SMS export download (see below). Refused everywhere else. |
 
 `/healthz`, `/readyz` and the `/admin` page shell need no key. Anything else without a valid key
 returns `401`. A reader key on an admin endpoint returns `403`. Keys go in the header only, never in
@@ -106,6 +110,8 @@ The tenant comes from the key.
 | `POST /admin/ingest` | admin | Reload the bundled files. Shows that a replay changes nothing. |
 | `GET /admin/status`, `GET /admin` | admin | Ingest statistics (counts only). `/admin` is a small page that asks for the key. |
 | `GET /metrics` | admin | Prometheus text. |
+| `GET /v1/exports/sms/{campaign_id}.csv` | exporter, admin | Atlasyn bulk SMS file (CSV). See [`docs/CHANGE_NOTE_sms_export.md`](docs/CHANGE_NOTE_sms_export.md). |
+| `GET /admin/exports/{campaign_id}/tokens/{token}` | admin | Look up which member a vendor token belongs to. |
 
 ## How it behaves
 

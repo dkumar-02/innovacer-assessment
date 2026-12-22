@@ -11,6 +11,10 @@ services:
         generateValue: true
       - key: READER_API_KEY
         generateValue: true
+      - key: EXPORT_API_KEY
+        generateValue: true
+      - key: EXPORT_TOKEN_SECRET
+        generateValue: true
       - key: SEED_ON_START
         value: "true"
       - key: TENANT_ID
