@@ -401,12 +401,14 @@ class SqliteMemberStore:
         row = self._one("SELECT MAX(page) FROM pull_checkpoint WHERE pull_id = ?", (pull_id,))
         return int(row[0]) if row and row[0] is not None else None
 
-    def last_complete_pull_at(self, tenant_id: str) -> Optional[str]:
-        """Return the finish time of the latest complete pull."""
-        row = self._one(
-            "SELECT MAX(finished_at) FROM pull_run WHERE tenant_id = ? AND status = 'complete'",
-            (tenant_id,),
-        )
+    def last_complete_pull_at(self, tenant_id: str, source: Optional[str] = None) -> Optional[str]:
+        """Return the finish time of the latest complete pull (optionally for one source)."""
+        sql = "SELECT MAX(finished_at) FROM pull_run WHERE tenant_id = ? AND status = 'complete'"
+        params: List[Any] = [tenant_id]
+        if source is not None:
+            sql += " AND source = ?"
+            params.append(source)
+        row = self._one(sql, params)
         return row[0] if row and row[0] else None
 
     def recent_pulls(self, tenant_id: str, limit: int = 10) -> List[Row]:

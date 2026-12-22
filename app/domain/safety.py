@@ -26,19 +26,40 @@ def channels(member: Member) -> List[str]:
     return allowed
 
 
+def block_reasons(member: Member) -> List[str]:
+    """Return fixed codes explaining why a member must not be contacted.
+
+    An empty list means contact is permitted. Any missing or unknown input adds a reason,
+    so the check fails closed.
+    """
+    reasons: List[str] = []
+    deceased = member.get("deceased")
+    if deceased is True:
+        reasons.append("deceased")
+    elif deceased is not False:
+        reasons.append("unknown_deceased_status")
+    dnc = member.get("do_not_contact")
+    if dnc is True:
+        reasons.append("do_not_contact")
+    elif dnc is not False:
+        reasons.append("unknown_opt_out_status")
+    status = effective_status(member)
+    if status == "pending":
+        reasons.append("pending_enrollment")
+    elif status not in ("active", "deceased"):
+        reasons.append("unknown_enrollment_status")
+    if not channels(member):
+        reasons.append("no_allowed_channel")
+    return reasons
+
+
 def is_contactable(member: Member) -> bool:
     """Return True only when every safety input is known and permits contact.
 
     Fails closed: a missing or unknown value gives False. Pending members, deceased
     members, opted-out members and members with no allowed channel are not contactable.
     """
-    if member.get("deceased") is not False:
-        return False
-    if member.get("do_not_contact") is not False:
-        return False
-    if effective_status(member) != "active":
-        return False
-    return bool(channels(member))
+    return not block_reasons(member)
 
 
 def _set_flag(

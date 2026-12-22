@@ -151,8 +151,11 @@ class MemberStore(Protocol):
     def get_checkpoint(self, pull_id: str) -> Optional[int]:
         """Return the last committed page of a pull, or None."""
 
-    def last_complete_pull_at(self, tenant_id: str) -> Optional[str]:
-        """Return the finish time (UTC ISO) of the latest complete pull."""
+    def last_complete_pull_at(self, tenant_id: str, source: Optional[str] = None) -> Optional[str]:
+        """Return the finish time (UTC ISO) of the latest complete pull.
+
+        When ``source`` is given, only pulls from that source count.
+        """
 
     def recent_pulls(self, tenant_id: str, limit: int = 10) -> List[Row]:
         """Return the latest pulls, newest first."""
